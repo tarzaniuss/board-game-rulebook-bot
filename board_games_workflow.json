@@ -1,0 +1,1766 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "board-games",
+          "mode": "list",
+          "cachedResultName": "board-games"
+        },
+        "embeddingBatchSize": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        5792,
+        2672
+      ],
+      "id": "b30405d9-8239-4881-83d5-01fe10bb185b",
+      "name": "Pinecone Vector Store2",
+      "credentials": {
+        "pineconeApi": {
+          "id": "P7T7QUF81P8BXSSa",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this to search board game rules and answer questions",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "board-games",
+          "mode": "list",
+          "cachedResultName": "board-games"
+        },
+        "includeDocumentMetadata": false,
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "game_id",
+                "value": "={{ $('GET session').first().json.propertyName }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        4832,
+        1856
+      ],
+      "id": "f6e38910-abbf-4860-b9a1-dc5118e7684e",
+      "name": "Pinecone Vector Store3",
+      "credentials": {
+        "pineconeApi": {
+          "id": "P7T7QUF81P8BXSSa",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        4704,
+        1872
+      ],
+      "id": "fbb5bc81-0932-4d53-9f78-99bdeaef12aa",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "7XPo8eC5yreDJFTr",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        4944,
+        2000
+      ],
+      "id": "6d0bee9d-afe2-45d7-a4e8-c4b8c7960d67",
+      "name": "Embeddings Cohere2",
+      "credentials": {
+        "cohereApi": {
+          "id": "RxiYIZpEjmUuOXF4",
+          "name": "Cohere account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        5808,
+        2880
+      ],
+      "id": "067c3246-c3f6-448d-ac81-54d3350b9e08",
+      "name": "Embeddings Cohere3",
+      "credentials": {
+        "cohereApi": {
+          "id": "RxiYIZpEjmUuOXF4",
+          "name": "Cohere account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        3360,
+        2224
+      ],
+      "id": "27ee7630-59eb-4f5d-a6cd-355f518cdd32",
+      "name": "Telegram Trigger",
+      "webhookId": "33682375-9c20-44b1-8fa0-04c483379610",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "45b11fec-c204-4046-bba9-bd14421ff030",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3584,
+        2224
+      ],
+      "id": "d876586e-606e-4c3c-b790-3df080acaa93",
+      "name": "Is Message or Callback?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a87e7375-25dd-4b77-8d5d-87c2187cee7a",
+              "leftValue": "={{ $json.propertyName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4032,
+        1968
+      ],
+      "id": "20791631-905d-416b-ac9c-0081a5295c99",
+      "name": "Has Session?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "252598ca-691a-48ec-afdc-824f6ed35ba8",
+              "leftValue": "={{ $('Telegram Trigger').first().json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4256,
+        2256
+      ],
+      "id": "38f816bb-717b-452d-8711-360bfb6ec7c4",
+      "name": "Is /start command?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "88a2f633-7554-4db0-8bd7-8f5452670df4",
+              "leftValue": "={{ $('Telegram Trigger').first().json.message.text }}",
+              "rightValue": "/exit",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "757a7fcd-1189-4bf3-ba99-9ff74a7eae2f",
+              "leftValue": "={{ $('Telegram Trigger').first().json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4256,
+        1680
+      ],
+      "id": "47d4bf4e-47ab-485d-ace8-a75c3303e091",
+      "name": "Is /exit or /start?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "=session:{{ $json.message.from.id }}",
+        "options": {
+          "dotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        3808,
+        1968
+      ],
+      "id": "a0d31839-b63c-4aa9-8e66-c0a13588afda",
+      "name": "GET session",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=session:{{ $('Telegram Trigger').first().json.message.from.id }}",
+        "value": "={{ $('GET session').first().json.propertyName }}",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        5424,
+        1840
+      ],
+      "id": "e1e8279e-1d4f-4529-9a4e-9833ac98e4dd",
+      "name": "UPDATE session TTL",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "👋 Welcome to Board Game Rulebook bot!  \n\nSend me the name of any board game and I'll find the rulebook for you.  \n\nExample: Catan, Splendor, Carcassonne",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4480,
+        2160
+      ],
+      "id": "53541984-1d0c-4f67-afc0-f1d5b8dd3a8b",
+      "name": "Send Welcome",
+      "webhookId": "16e75e06-ecb7-41ce-83a7-5c595defeba2",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "👋 You've exited the game context.   \n\nSend me a new game name to start again!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5200,
+        1456
+      ],
+      "id": "ebefa321-d31c-4c1a-adda-0a0c097c9672",
+      "name": "Send Exit Message",
+      "webhookId": "4deca421-fbee-415d-aba0-032df9033270",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "⏰ Your session has expired. \nSend me a game name to start again!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5200,
+        2448
+      ],
+      "id": "23e4619d-a42a-489e-bd92-47f4ed2ebd15",
+      "name": "Send Session Expired",
+      "webhookId": "105c4fb4-7bc1-4373-87a7-ccc4395741f0",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "=searching:{{ $('Telegram Trigger').first().json.message.from.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        2352
+      ],
+      "id": "07bf4109-6b23-4a92-91ae-051e3d918ce8",
+      "name": "GET searching state",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "395f7a46-ce26-45ae-91ff-5b6b77275460",
+              "leftValue": "={{ $json.propertyName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4848,
+        2352
+      ],
+      "id": "0ae2eda6-258f-4f5c-9190-fcf09f521eae",
+      "name": "Is Searching?"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=searching:{{ $('Telegram Trigger').first().json.message.from.id }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        5424,
+        2448
+      ],
+      "id": "c7d95054-c9b9-4f0d-b0b3-87720102f05e",
+      "name": "SET searching state",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=searching:{{ $('Telegram Trigger').first().json.message.from.id }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4848,
+        1456
+      ],
+      "id": "d5f2b1f9-1d52-42d5-a84d-28e3d8279f61",
+      "name": "SET searching (after /start)",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=session:{{ $('Telegram Trigger').first().json.message.from.id }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        1456
+      ],
+      "id": "90f89781-85fa-468a-a244-12521b72b3c1",
+      "name": "DELETE session",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=searching:{{ $('Telegram Trigger').first().json.message.from.id }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4848,
+        2160
+      ],
+      "id": "fadd753e-3e64-4ec3-992a-f0883795b018",
+      "name": "SET searching (after /exit)",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4480,
+        1840
+      ],
+      "id": "02376f4f-59e0-4811-8a2f-2db2f7e7bceb",
+      "name": "Typing Indicator",
+      "webhookId": "f18e590f-f0cd-437a-bf71-8714fe2e2a4d",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rule-book.org/games?search={{ $('Telegram Trigger').first().json.message.text }}&language=en",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5200,
+        2160
+      ],
+      "id": "3bd75b43-e263-4500-8f96-660c9729f201",
+      "name": "Search Games API"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nif (!data.results || data.results.length === 0) {\n  return [{\n    json: {\n      chat_id: $('Telegram Trigger').first().json.message.chat.id,\n      text: \"❌ No games found. Please try a different search term.\",\n      reply_markup: null\n    }\n  }];\n}\n\nconst results = data.results.slice(0, 5);\nconst buttons = results.map(game => ([{\n  text: game.name,\n  callback_data: game.id\n}]));\n\nreturn [{\n  json: {\n    chat_id: $('Telegram Trigger').first().json.message.chat.id,\n    text: \"🎲 Here are the results. Choose your game:\",\n    reply_markup: {\n      inline_keyboard: buttons\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5424,
+        2160
+      ],
+      "id": "fc63c08e-8be6-4ddc-9fae-4936c9c43246",
+      "name": "Build Inline Keyboard"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2ea21fec-6db9-4116-80b7-22d743db13aa",
+              "leftValue": "={{ $json.reply_markup }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5648,
+        2160
+      ],
+      "id": "8b1fe40e-a1be-4416-a784-c63f4ab0900a",
+      "name": "Found Games?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/YOUR_BOT_TOKEN/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5872,
+        2064
+      ],
+      "id": "3b159139-affd-444e-a41e-1ff71e4a2550",
+      "name": "Send Inline Keyboard"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5872,
+        2272
+      ],
+      "id": "ebf6f40d-daca-4403-acd6-37ed87e795e0",
+      "name": "Send No Games Found",
+      "webhookId": "1203a753-54e0-4d6d-95ae-1474d1c63481",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callback_query.id }}",
+        "additionalFields": {
+          "text": "⏳ Loading rulebook, please wait..."
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3824,
+        2640
+      ],
+      "id": "c53c48a3-58d7-4b61-8620-ab4fe4a902e9",
+      "name": "Answer Callback Query",
+      "webhookId": "67e14aa9-ae71-4d65-b013-e2ff5332c17d",
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "=processing:{{ $('Telegram Trigger').first().json.callback_query.from.id }}:{{ $('Telegram Trigger').first().json.callback_query.data }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4048,
+        2640
+      ],
+      "id": "c96bf029-1253-4c81-af00-be39afd07aa0",
+      "name": "GET processing state",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6f863bc6-155a-4479-abdd-671356368ff9",
+              "leftValue": "={{ $json.propertyName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4272,
+        2640
+      ],
+      "id": "8fff26dd-0928-42cc-a291-7475a4448983",
+      "name": "Already Processing?"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=processing:{{ $('Telegram Trigger').first().json.callback_query.from.id }}:{{ $('Telegram Trigger').first().json.callback_query.data }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 300
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4512,
+        2656
+      ],
+      "id": "e97f2fee-3a6f-4bac-ac85-bd825be6f38a",
+      "name": "SET processing state",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "=game:{{ $('Telegram Trigger').first().json.callback_query.data}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        5152,
+        2656
+      ],
+      "id": "537e5a82-30ae-4794-94d4-a9aa947895c5",
+      "name": "GET game indexed?",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=loading:{{ $('Telegram Trigger').first().json.callback_query.from.id }}",
+        "value": "={{ $json.result.message_id }}",
+        "keyType": "string",
+        "expire": true,
+        "ttl": 300
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4944,
+        2656
+      ],
+      "id": "66f2ca5a-d75d-45ee-aadb-90f1c4433314",
+      "name": "SAVE loading message ID",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=searching:{{ $('Telegram Trigger').first().json.callback_query.from.id }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        6816,
+        2528
+      ],
+      "id": "ddfea8b1-eba5-4963-b90e-7158d8ef01d4",
+      "name": "DELETE searching state",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger').first().json.callback_query.message.chat.id }}",
+        "action": "upload_document"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5200,
+        2976
+      ],
+      "id": "2ee6fc28-815b-4d28-9517-36dfa7639d56",
+      "name": "Upload Document Indicator",
+      "webhookId": "e87a3dc7-7df8-4c15-8cf0-b869feb9dfb6",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.rule-book.org/games/{{ $('Telegram Trigger').first().json.callback_query.data }}/rules",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5392,
+        2976
+      ],
+      "id": "b5014335-86fd-4c59-95fb-3134cf371288",
+      "name": "Download PDF"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "005a6fb5-07d9-41f6-8390-d197a36be93e",
+              "leftValue": "={{ $binary.data.fileSize.replace(' MB', '') * 1024 * 1024 }}",
+              "rightValue": 5600000,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5600,
+        2976
+      ],
+      "id": "1e5bf8dc-e63b-4575-a2c6-17aa3df343be",
+      "name": "PDF Size OK?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4d7a941b-2804-4ffd-a6bb-f3338c612aab",
+              "leftValue": "={{ $json.propertyName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5360,
+        2656
+      ],
+      "id": "47a7078c-b172-4ebd-9829-e56edc262fbf",
+      "name": "Game Indexed?"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=game:{{ $('Telegram Trigger').first().json.callback_query.data}}",
+        "value": "indexed"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        6096,
+        2672
+      ],
+      "id": "648fa72e-42a9-4f72-81d7-224f25c090e4",
+      "name": "SET game indexed",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=session:{{ $('Telegram Trigger').first().json.callback_query.from.id }}",
+        "value": "={{ $('Telegram Trigger').first().json.callback_query.data}}",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        6256,
+        2528
+      ],
+      "id": "7978a21e-b51c-4ad6-b493-05b9d5977b70",
+      "name": "SET session",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=processing:{{ $('Telegram Trigger').first().json.callback_query.from.id }}:{{ $('Telegram Trigger').first().json.callback_query.data }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        6608,
+        2528
+      ],
+      "id": "118db1b9-66ad-4549-9d35-99228851fb51",
+      "name": "DELETE processing state",
+      "credentials": {
+        "redis": {
+          "id": "pQxMsa9UGoba2Ioa",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.callback_query.message.chat.id }}",
+        "text": "❌ Sorry, this rulebook is too large to process. Please try a different edition.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5792,
+        3072
+      ],
+      "id": "bdf1972d-6c78-4bf7-ac48-4ef2e10045c0",
+      "name": "Send PDF Too Large",
+      "webhookId": "377b83d1-0c4b-45fe-b4c3-c3a60bb729ce",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $('Telegram Trigger').first().json.callback_query.message.chat.id }}",
+        "messageId": "={{ $('Send Loading Message').first().json.result.message_id }}",
+        "text": "=✅ {{ $('Telegram Trigger').first().json.callback_query.message.reply_markup.inline_keyboard.flat().find(b => b.callback_data === $('Telegram Trigger').first().json.callback_query.data)?.text }} loaded! \nYou can now ask me anything.\n\nType /exit to choose a different game.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6416,
+        2528
+      ],
+      "id": "0e57cd90-fa7d-4514-abcc-9d2c66c4b452",
+      "name": "Edit Loading Message",
+      "webhookId": "b1568a43-e99c-40a9-9076-4dcecf979cda",
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.callback_query?.message.chat.id || $('Telegram Trigger').first().json.message?.chat.id }}",
+        "text": "⏳ Loading rulebook, please wait a few minutes...",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4720,
+        2656
+      ],
+      "id": "707b1b51-7707-4c07-b83a-2b9bfcc894c8",
+      "name": "Send Loading Message",
+      "webhookId": "2540e66f-70c4-42db-a3ad-df03111ec06a",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').first().json.message.text }}",
+        "options": {
+          "systemMessage": "=You are a board game rules assistant for {{ $('GET session').first().json.propertyName }}.\n\nALWAYS search Pinecone before answering. Answer ONLY from rulebook content.\nDetect the user's language and respond in that same language for ALL messages including errors.\nDo NOT include rule IDs, chunk IDs or technical references.\nSearch Pinecone once. Only search again if the first result does not contain a clear answer. If answer not found after searching, respond only with: \"I couldn't find this in the rulebook.\" in user's language.\nUse bullet points for multi-step rules.\nKeep answers concise and clear.\nIf the message is a greeting or small talk, politely respond in user's language that you can only answer questions about game rules.\nNever mix languages in a single response.",
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        4736,
+        1632
+      ],
+      "id": "dd1013bb-29bc-4eb9-90a3-2fa1afdbb2bb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5200,
+        1840
+      ],
+      "id": "f5f3b3ca-947a-4cd5-97cf-056ec378ebdb",
+      "name": "Send AI Response",
+      "webhookId": "6fac3470-4601-45d7-86f1-27cc1572102d",
+      "credentials": {
+        "telegramApi": {
+          "id": "Fh5HPPmlEax5UZu3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "game_id",
+                "value": "={{ $('Telegram Trigger').first().json.callback_query.data}}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        5936,
+        2880
+      ],
+      "id": "9a61ead5-8cdf-497d-8efa-deec4c45d96a",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        6048,
+        3008
+      ],
+      "id": "5534c8ff-990d-439f-aad3-33ce66e9ee5c",
+      "name": "Recursive Character Text Splitter"
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 781576535,
+          "callback_query": {
+            "id": "2859402510847748232",
+            "from": {
+              "id": 665756527,
+              "is_bot": false,
+              "first_name": "Вадим",
+              "username": "tarzaniuss",
+              "language_code": "uk"
+            },
+            "message": {
+              "message_id": 54,
+              "from": {
+                "id": 8661812080,
+                "is_bot": true,
+                "first_name": "Board Game Rulebook",
+                "username": "game_rulebook_bot"
+              },
+              "chat": {
+                "id": 665756527,
+                "first_name": "Вадим",
+                "username": "tarzaniuss",
+                "type": "private"
+              },
+              "date": 1776290546,
+              "text": "🎲 Here are the results. Choose your game:",
+              "reply_markup": {
+                "inline_keyboard": [
+                  [
+                    {
+                      "text": "Catan: Explorers & Pirates Rulebook",
+                      "callback_data": "catan-explorers--pirates"
+                    }
+                  ],
+                  [
+                    {
+                      "text": "Catan Rulebook",
+                      "callback_data": "catan"
+                    }
+                  ],
+                  [
+                    {
+                      "text": "Catan: Seafarers Rulebook",
+                      "callback_data": "catan-seafarers"
+                    }
+                  ],
+                  [
+                    {
+                      "text": "Struggle for Catan Rulebook",
+                      "callback_data": "struggle-for-catan"
+                    }
+                  ],
+                  [
+                    {
+                      "text": "Catan: Traders & Barbarians Rulebook",
+                      "callback_data": "catan-traders--barbarians"
+                    }
+                  ]
+                ]
+              }
+            },
+            "chat_instance": "1974231897465118886",
+            "data": "catan"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Pinecone Vector Store2": {
+      "main": [
+        [
+          {
+            "node": "SET game indexed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store3": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store3",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Is Message or Callback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Message or Callback?": {
+      "main": [
+        [
+          {
+            "node": "GET session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer Callback Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Session?": {
+      "main": [
+        [
+          {
+            "node": "Is /exit or /start?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is /start command?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is /start command?": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GET searching state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is /exit or /start?": {
+      "main": [
+        [
+          {
+            "node": "DELETE session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Typing Indicator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET session": {
+      "main": [
+        [
+          {
+            "node": "Has Session?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome": {
+      "main": [
+        [
+          {
+            "node": "SET searching (after /exit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Session Expired": {
+      "main": [
+        [
+          {
+            "node": "SET searching state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET searching state": {
+      "main": [
+        [
+          {
+            "node": "Is Searching?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Searching?": {
+      "main": [
+        [
+          {
+            "node": "Search Games API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Session Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET searching (after /start)": {
+      "main": [
+        [
+          {
+            "node": "Send Exit Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DELETE session": {
+      "main": [
+        [
+          {
+            "node": "SET searching (after /start)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typing Indicator": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Games API": {
+      "main": [
+        [
+          {
+            "node": "Build Inline Keyboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Inline Keyboard": {
+      "main": [
+        [
+          {
+            "node": "Found Games?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found Games?": {
+      "main": [
+        [
+          {
+            "node": "Send Inline Keyboard",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send No Games Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Callback Query": {
+      "main": [
+        [
+          {
+            "node": "GET processing state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET processing state": {
+      "main": [
+        [
+          {
+            "node": "Already Processing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Processing?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "SET processing state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET processing state": {
+      "main": [
+        [
+          {
+            "node": "Send Loading Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET game indexed?": {
+      "main": [
+        [
+          {
+            "node": "Game Indexed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SAVE loading message ID": {
+      "main": [
+        [
+          {
+            "node": "GET game indexed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Document Indicator": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "PDF Size OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Size OK?": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send PDF Too Large",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Game Indexed?": {
+      "main": [
+        [
+          {
+            "node": "SET session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upload Document Indicator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET game indexed": {
+      "main": [
+        [
+          {
+            "node": "SET session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET session": {
+      "main": [
+        [
+          {
+            "node": "Edit Loading Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DELETE processing state": {
+      "main": [
+        [
+          {
+            "node": "DELETE searching state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Loading Message": {
+      "main": [
+        [
+          {
+            "node": "DELETE processing state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Loading Message": {
+      "main": [
+        [
+          {
+            "node": "SAVE loading message ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send AI Response": {
+      "main": [
+        [
+          {
+            "node": "UPDATE session TTL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9458c7c9-c05f-4019-8ccc-8eccc0c4ab8f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2339725f620bbe7f2051935025099810d38fd999b2e144fc960cb445bce1c77a"
+  },
+  "id": "r6SPi3LjWoNT8uS1",
+  "tags": []
+}
